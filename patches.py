@@ -81,15 +81,21 @@ def get_required_file_patches(name: str) -> list[RequiredFilePatch]:
                 """find_export_by_name (\"ExitProcess\"),
 \t\t\t\tlistener);
 #else
-\t\t\tvar libc = Gum.Process.get_libc_module ();
 \t\t\tconst string[] apis = {
 \t\t\t\t\"exit\",
 \t\t\t\t\"_exit\",
 \t\t\t\t\"abort\",
 \t\t\t};
+#if PROSPERO
+\t\t\tforeach (var symbol in apis) {
+\t\t\t\tinterceptor.attach ((void *) Gum.Module.find_global_export_by_name (symbol), listener);
+\t\t\t}
+#else
+\t\t\tvar libc = Gum.Process.get_libc_module ();
 \t\t\tforeach (var symbol in apis) {
 \t\t\t\tinterceptor.attach ((void *) libc.find_export_by_name (symbol), listener);
 \t\t\t}
+#endif
 #endif
 \t\t}"""
             ),
